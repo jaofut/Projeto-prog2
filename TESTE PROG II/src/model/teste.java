@@ -8,7 +8,7 @@ public class teste {
         
         Estoque produtos = new Estoque(); 
         
-        produtos.listarProdutosEmFalta();
+        produtos.listarProdutos();
 
     }
 

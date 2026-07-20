@@ -18,16 +18,19 @@ public class Main {
         ArrayList<Receita> receitas = new ArrayList<>();
 
         ArrayList<UsuarioAdm> administradores = new ArrayList<>();
-
         ArrayList<UsuarioVisualizador> usuarios = new ArrayList<>();
 
-        // Administrador padrão
-        administradores.add(
-                new UsuarioAdm(
-                        "admin",
-                        "1234"
-                )
-        );
+        // Carrega os usuários do CSV
+        carregarUsuariosCSV(administradores, usuarios);
+
+        // Administrador padrão (cria apenas se o arquivo estava vazio)
+        if (administradores.isEmpty()) {
+            administradores.add(
+                    new UsuarioAdm(
+                            "admin",
+                            "1234"));
+            salvarUsuariosCSV(administradores, usuarios);
+        }
 
         int opcao;
 
@@ -53,8 +56,7 @@ public class Main {
                             entrada,
                             administradores,
                             estoque,
-                            receitas
-                    );
+                            receitas);
 
                     break;
 
@@ -64,8 +66,7 @@ public class Main {
                             entrada,
                             usuarios,
                             estoque,
-                            receitas
-                    );
+                            receitas);
 
                     break;
 
@@ -74,8 +75,7 @@ public class Main {
                     cadastrarUsuario(
                             entrada,
                             administradores,
-                            usuarios
-                    );
+                            usuarios);
 
                     break;
 
@@ -95,539 +95,584 @@ public class Main {
 
         entrada.close();
     }
-private static void loginAdministrador(
-        Scanner entrada,
-        ArrayList<UsuarioAdm> administradores,
-        Estoque estoque,
-        ArrayList<Receita> receitas) {
 
-    System.out.println("\n========== LOGIN ADMINISTRADOR ==========");
+    private static void loginAdministrador(
+            Scanner entrada,
+            ArrayList<UsuarioAdm> administradores,
+            Estoque estoque,
+            ArrayList<Receita> receitas) {
 
-    System.out.print("Nome: ");
-    String nome = entrada.nextLine();
+        System.out.println("\n========== LOGIN ADMINISTRADOR ==========");
 
-    System.out.print("Senha: ");
-    String senha = entrada.nextLine();
+        System.out.print("Nome: ");
+        String nome = entrada.nextLine();
 
-    for (UsuarioAdm administrador : administradores) {
+        System.out.print("Senha: ");
+        String senha = entrada.nextLine();
 
-        if (administrador.login(nome, senha)) {
+        for (UsuarioAdm administrador : administradores) {
 
-            System.out.println("\nLogin realizado com sucesso!");
+            if (administrador.login(nome, senha)) {
 
-            // Avisos do sistema
+                System.out.println("\nLogin realizado com sucesso!");
 
-            if (estoque.existeProdutoVencido()) {
+                // Avisos do sistema
 
-                System.out.println("\nATENÇÃO!");
-                System.out.println("Existem produtos vencidos no estoque.");
+                if (estoque.existeProdutoVencido()) {
+
+                    System.out.println("\nATENÇÃO!");
+                    System.out.println("Existem produtos vencidos no estoque.");
+
+                }
+
+                if (estoque.existeProdutoEmFalta()) {
+
+                    System.out.println("\nATENÇÃO!");
+                    System.out.println("Existem produtos com estoque baixo.");
+
+                }
+
+                menuAdministrador(
+                        entrada,
+                        administrador,
+                        estoque,
+                        receitas);
+
+                return;
 
             }
 
-            if (estoque.existeProdutoEmFalta()) {
+        }
 
-                System.out.println("\nATENÇÃO!");
-                System.out.println("Existem produtos com estoque baixo.");
+        System.out.println("\nNome ou senha incorretos.");
+
+    }
+
+    private static void loginUsuario(
+            Scanner entrada,
+            ArrayList<UsuarioVisualizador> usuarios,
+            Estoque estoque,
+            ArrayList<Receita> receitas) {
+
+        System.out.println("\n========== LOGIN USUÁRIO ==========");
+
+        if (usuarios.isEmpty()) {
+
+            System.out.println("\nNenhum usuário visualizador cadastrado.");
+            return;
+
+        }
+
+        System.out.print("Nome: ");
+        String nome = entrada.nextLine();
+
+        System.out.print("Senha: ");
+        String senha = entrada.nextLine();
+
+        for (UsuarioVisualizador usuario : usuarios) {
+
+            if (usuario.login(nome, senha)) {
+
+                System.out.println("\nLogin realizado com sucesso!");
+
+                menuUsuario(
+                        entrada,
+                        estoque,
+                        receitas);
+
+                return;
 
             }
 
-            menuAdministrador(
-                    entrada,
-                    administrador,
-                    estoque,
-                    receitas
-            );
-
-            return;
-
         }
 
-    }
-
-    System.out.println("\nNome ou senha incorretos.");
-
-}
-private static void loginUsuario(
-        Scanner entrada,
-        ArrayList<UsuarioVisualizador> usuarios,
-        Estoque estoque,
-        ArrayList<Receita> receitas) {
-
-    System.out.println("\n========== LOGIN USUÁRIO ==========");
-
-    if (usuarios.isEmpty()) {
-
-        System.out.println("\nNenhum usuário visualizador cadastrado.");
-        return;
+        System.out.println("\nNome ou senha incorretos.");
 
     }
 
-    System.out.print("Nome: ");
-    String nome = entrada.nextLine();
+    private static void cadastrarUsuario(
+            Scanner entrada,
+            ArrayList<UsuarioAdm> administradores,
+            ArrayList<UsuarioVisualizador> usuarios) {
 
-    System.out.print("Senha: ");
-    String senha = entrada.nextLine();
+        int opcao;
 
-    for (UsuarioVisualizador usuario : usuarios) {
-
-        if (usuario.login(nome, senha)) {
-
-            System.out.println("\nLogin realizado com sucesso!");
-        }
-           // menuUsuario(
-             //       entrada,
-             //       usuario,
-              //      estoque,
-               //     receitas
-         //   );
-        
-            return;
-
-     }
-
-    System.out.println("\nNome ou senha incorretos.");
-
-    }
-
-private static void cadastrarUsuario(
-        Scanner entrada,
-        ArrayList<UsuarioAdm> administradores,
-        ArrayList<UsuarioVisualizador> usuarios) {
-
-    int opcao;
-
-    System.out.println("\n========== CADASTRO ==========");
-    System.out.println("1 - Administrador");
-    System.out.println("2 - Usuário Visualizador");
-    System.out.println("0 - Voltar");
-    System.out.print("Escolha: ");
-
-    opcao = entrada.nextInt();
-    entrada.nextLine();
-
-    if (opcao == 0) {
-
-        return;
-
-    }
-
-    if (opcao != 1 && opcao != 2) {
-
-        System.out.println("\nOpção inválida.");
-        return;
-
-    }
-
-    System.out.print("\nNome: ");
-    String nome = entrada.nextLine();
-
-    // Verifica se o nome já existe entre administradores
-    for (UsuarioAdm adm : administradores) {
-
-        if (adm.getNome().equalsIgnoreCase(nome)) {
-
-            System.out.println("\nJá existe um administrador com esse nome.");
-            return;
-
-        }
-
-    }
-
-    // Verifica se o nome já existe entre usuários
-    for (UsuarioVisualizador usuario : usuarios) {
-
-        if (usuario.getNome().equalsIgnoreCase(nome)) {
-
-            System.out.println("\nJá existe um usuário com esse nome.");
-            return;
-
-        }
-
-    }
-
-    String senha;
-
-    do {
-
-        System.out.print("Senha (4 dígitos): ");
-        senha = entrada.nextLine();
-
-        if (!senha.matches("\\d{4}")) {
-
-            System.out.println("A senha deve conter exatamente 4 números.");
-
-        }
-
-    } while (!senha.matches("\\d{4}"));
-
-    if (opcao == 1) {
-
-        administradores.add(
-                new UsuarioAdm(
-                        nome,
-                        senha
-                )
-        );
-
-        System.out.println("\nAdministrador cadastrado com sucesso!");
-
-    } else {
-
-        usuarios.add(
-                new UsuarioVisualizador(
-                        nome,
-                        senha
-                )
-        );
-
-        System.out.println("\nUsuário Visualizador cadastrado com sucesso!");
-
-    }
-
-}
-private static void menuAdministrador(
-        Scanner entrada,
-        UsuarioAdm administrador,
-        Estoque estoque,
-        ArrayList<Receita> receitas) {
-
-    int opcao;
-
-    do {
-
-        System.out.println("\n====================================");
-        System.out.println("       MENU ADMINISTRADOR");
-        System.out.println("====================================");
-        System.out.println("1 - Cadastrar Produto");
-        System.out.println("2 - Remover Produto");
-        System.out.println("3 - Cadastrar Receita");
-        System.out.println("4 - Excluir Receita");
-        System.out.println("5 - Listar Produtos");
-        System.out.println("6 - Listar Receitas");
-        System.out.println("7 - Produtos em Falta");
-        System.out.println("8 - Produtos Vencidos");
-        System.out.println("9 - Gerar Lista de Compras");
-        System.out.println("0 - Logout");
+        System.out.println("\n========== CADASTRO ==========");
+        System.out.println("1 - Administrador");
+        System.out.println("2 - Usuário Visualizador");
+        System.out.println("0 - Voltar");
         System.out.print("Escolha: ");
 
         opcao = entrada.nextInt();
         entrada.nextLine();
 
-        switch (opcao) {
+        if (opcao == 0) {
 
-            // ============================
-            // CADASTRAR PRODUTO
-            // ============================
+            return;
 
-            case 1:
+        }
 
-                System.out.print("\nNome: ");
-                String nome = entrada.nextLine();
+        if (opcao != 1 && opcao != 2) {
 
-                System.out.print("Categoria: ");
-                String categoria = entrada.nextLine();
+            System.out.println("\nOpção inválida.");
+            return;
 
-                System.out.print("Quantidade: ");
-                int quantidade = entrada.nextInt();
+        }
 
-                System.out.print("Ano de validade: ");
-                int ano = entrada.nextInt();
+        System.out.print("\nNome: ");
+        String nome = entrada.nextLine();
 
-                System.out.print("Mês: ");
-                int mes = entrada.nextInt();
+        // Verifica se o nome já existe entre administradores
+        for (UsuarioAdm adm : administradores) {
 
-                System.out.print("Dia: ");
-                int dia = entrada.nextInt();
-                entrada.nextLine();
+            if (adm.getNome().equalsIgnoreCase(nome)) {
 
-                Produto produto = new Produto(
-                        nome,
-                        categoria,
-                        quantidade,
-                        java.time.LocalDate.of(ano, mes, dia)
-                );
+                System.out.println("\nJá existe um administrador com esse nome.");
+                return;
 
-                administrador.inserirProduto(
-                        estoque,
-                        produto
-                );
+            }
 
-                break;
+        }
 
-            // ============================
-            // REMOVER PRODUTO
-            // ============================
+        // Verifica se o nome já existe entre usuários
+        for (UsuarioVisualizador usuario : usuarios) {
 
-            case 2:
+            if (usuario.getNome().equalsIgnoreCase(nome)) {
 
-                estoque.listarProdutos();
+                System.out.println("\nJá existe um usuário com esse nome.");
+                return;
 
-                System.out.print("\nID do produto: ");
+            }
 
-                int idProduto = entrada.nextInt();
-                entrada.nextLine();
+        }
 
-                administrador.excluirProduto(
-                        estoque,
-                        idProduto
-                );
+        String senha;
 
-                break;
+        do {
 
-            // ============================
-            // CADASTRAR RECEITA
-            // ============================
+            System.out.print("Senha (4 dígitos): ");
+            senha = entrada.nextLine();
 
-            case 3:
+            if (!senha.matches("\\d{4}")) {
 
-                System.out.print("\nNome da receita: ");
-                String nomeReceita = entrada.nextLine();
+                System.out.println("A senha deve conter exatamente 4 números.");
 
-                System.out.println("\nModo de preparo:");
+            }
 
-                String modoPreparo = entrada.nextLine();
+        } while (!senha.matches("\\d{4}"));
 
-                Receita receita =
-                        new Receita(
-                                nomeReceita,
-                                modoPreparo
-                        );
+        if (opcao == 1) {
 
-                if (estoque.getProdutos().isEmpty()) {
+            administradores.add(
+                    new UsuarioAdm(
+                            nome,
+                            senha));
+            salvarUsuariosCSV(administradores, usuarios);
 
-                    System.out.println("\nNão existem produtos cadastrados.");
+            System.out.println("\nAdministrador cadastrado com sucesso!");
+
+        } else {
+
+            usuarios.add(
+                    new UsuarioVisualizador(
+                            nome,
+                            senha));
+            salvarUsuariosCSV(administradores, usuarios);
+
+            System.out.println("\nUsuário Visualizador cadastrado com sucesso!");
+
+        }
+
+    }
+
+    private static void menuAdministrador(
+            Scanner entrada,
+            UsuarioAdm administrador,
+            Estoque estoque,
+            ArrayList<Receita> receitas) {
+
+        int opcao;
+
+        do {
+
+            System.out.println("\n====================================");
+            System.out.println("       MENU ADMINISTRADOR");
+            System.out.println("====================================");
+            System.out.println("1 - Cadastrar Produto");
+            System.out.println("2 - Remover Produto");
+            System.out.println("3 - Cadastrar Receita");
+            System.out.println("4 - Excluir Receita");
+            System.out.println("5 - Listar Produtos");
+            System.out.println("6 - Listar Receitas");
+            System.out.println("7 - Produtos em Falta");
+            System.out.println("8 - Produtos Vencidos");
+            System.out.println("9 - Gerar Lista de Compras");
+            System.out.println("0 - Logout");
+            System.out.print("Escolha: ");
+
+            opcao = entrada.nextInt();
+            entrada.nextLine();
+
+            switch (opcao) {
+
+                // ============================
+                // CADASTRAR PRODUTO
+                // ============================
+
+                case 1:
+
+                    System.out.print("\nNome: ");
+                    String nome = entrada.nextLine();
+
+                    System.out.print("Categoria: ");
+                    String categoria = entrada.nextLine();
+
+                    System.out.print("Quantidade: ");
+                    int quantidade = entrada.nextInt();
+
+                    System.out.print("Ano de validade: ");
+                    int ano = entrada.nextInt();
+
+                    System.out.print("Mês: ");
+                    int mes = entrada.nextInt();
+
+                    System.out.print("Dia: ");
+                    int dia = entrada.nextInt();
+                    entrada.nextLine();
+
+                    Produto produto = new Produto(
+                            nome,
+                            categoria,
+                            quantidade,
+                            java.time.LocalDate.of(ano, mes, dia));
+
+                    administrador.inserirProduto(
+                            estoque,
+                            produto);
 
                     break;
 
-                }
+                // ============================
+                // REMOVER PRODUTO
+                // ============================
 
-                String resposta;
-
-                do {
+                case 2:
 
                     estoque.listarProdutos();
 
-                    System.out.print("\nDigite o nome do ingrediente: ");
+                    System.out.print("\nID do produto: ");
 
-                    String ingrediente =
-                            entrada.nextLine();
+                    int idProduto = entrada.nextInt();
+                    entrada.nextLine();
 
-                    Produto p =
-                            estoque.buscarProduto(ingrediente);
-
-                    if (p != null) {
-
-                        receita.adicionarIngrediente(p);
-
-                    } else {
-
-                        System.out.println("Produto não encontrado.");
-
-                    }
-
-                    System.out.print("\nAdicionar outro ingrediente? (S/N): ");
-
-                    resposta = entrada.nextLine();
-
-                } while (resposta.equalsIgnoreCase("S"));
-
-                administrador.inserirReceita(
-                        receitas,
-                        receita
-                );
-
-                break;
-
-            // ============================
-            // EXCLUIR RECEITA
-            // ============================
-
-            case 4:
-
-                if (receitas.isEmpty()) {
-
-                    System.out.println("\nNenhuma receita cadastrada.");
+                    administrador.excluirProduto(
+                            estoque,
+                            idProduto);
 
                     break;
 
-                }
+                // ============================
+                // CADASTRAR RECEITA
+                // ============================
 
-                administrador.listarReceitas(receitas);
+                case 3:
 
-                System.out.print("\nID da receita: ");
+                    System.out.print("\nNome da receita: ");
+                    String nomeReceita = entrada.nextLine();
 
-                int idReceita = entrada.nextInt();
-                entrada.nextLine();
+                    System.out.println("\nModo de preparo:");
 
-                administrador.excluirReceita(
-                        receitas,
-                        idReceita
-                );
+                    String modoPreparo = entrada.nextLine();
 
-                break;
+                    Receita receita = new Receita(
+                            nomeReceita,
+                            modoPreparo);
 
-            // ============================
-            // LISTAR PRODUTOS
-            // ============================
+                    if (estoque.getProdutos().isEmpty()) {
 
-            case 5:
+                        System.out.println("\nNão existem produtos cadastrados.");
 
-                estoque.listarProdutos();
-
-                break;
-
-            // ============================
-            // LISTAR RECEITAS
-            // ============================
-
-            case 6:
-
-                administrador.listarReceitas(receitas);
-
-                break;
-
-            // ============================
-            // PRODUTOS EM FALTA
-            // ============================
-
-            case 7:
-
-                estoque.listarProdutosEmFalta();
-
-                break;
-
-            // ============================
-            // PRODUTOS VENCIDOS
-            // ============================
-
-            case 8:
-
-                estoque.listarProdutosVencidos();
-
-                break;
-
-            // ============================
-            // LISTA DE COMPRAS
-            // ============================
-
-            case 9:
-
-                ListaDeCompras lista =
-                        new ListaDeCompras();
-
-                lista.gerarLista(estoque);
-
-                lista.exibirLista();
-
-                break;
-
-            case 0:
-
-                System.out.println("\nLogout realizado.");
-
-                break;
-
-            default:
-
-                System.out.println("\nOpção inválida.");
-
-        }
-
-    } while (opcao != 0);
-
-}
-private static void menuUsuario(
-        Scanner entrada,
-        Estoque estoque,
-        ArrayList<Receita> receitas) {
-
-    int opcao;
-
-    do {
-
-        System.out.println("\n====================================");
-        System.out.println("      MENU USUÁRIO");
-        System.out.println("====================================");
-        System.out.println("1 - Consultar Estoque");
-        System.out.println("2 - Consultar Receitas");
-        System.out.println("3 - Produtos em Falta");
-        System.out.println("4 - Produtos Vencidos");
-        System.out.println("5 - Gerar Lista de Compras");
-        System.out.println("0 - Logout");
-        System.out.print("Escolha: ");
-
-        opcao = entrada.nextInt();
-        entrada.nextLine();
-
-        switch (opcao) {
-
-            // CONSULTAR ESTOQUE
-            case 1:
-
-                estoque.listarProdutos();
-
-                break;
-
-            // CONSULTAR RECEITAS
-            case 2:
-
-                if (receitas.isEmpty()) {
-
-                    System.out.println("\nNenhuma receita cadastrada.");
-
-                } else {
-
-                    System.out.println("\n========== RECEITAS ==========");
-
-                    for (Receita receita : receitas) {
-
-                        receita.exibirReceita();
+                        break;
 
                     }
 
+                    String resposta;
+
+                    do {
+
+                        estoque.listarProdutos();
+
+                        System.out.print("\nDigite o nome do ingrediente: ");
+
+                        String ingrediente = entrada.nextLine();
+
+                        Produto p = estoque.buscarProduto(ingrediente);
+
+                        if (p != null) {
+
+                            receita.adicionarIngrediente(p);
+
+                        } else {
+
+                            System.out.println("Produto não encontrado.");
+
+                        }
+
+                        System.out.print("\nAdicionar outro ingrediente? (S/N): ");
+
+                        resposta = entrada.nextLine();
+
+                    } while (resposta.equalsIgnoreCase("S"));
+
+                    administrador.inserirReceita(
+                            receitas,
+                            receita);
+
+                    break;
+
+                // ============================
+                // EXCLUIR RECEITA
+                // ============================
+
+                case 4:
+
+                    if (receitas.isEmpty()) {
+
+                        System.out.println("\nNenhuma receita cadastrada.");
+
+                        break;
+
+                    }
+
+                    administrador.listarReceitas(receitas);
+
+                    System.out.print("\nID da receita: ");
+
+                    int idReceita = entrada.nextInt();
+                    entrada.nextLine();
+
+                    administrador.excluirReceita(
+                            receitas,
+                            idReceita);
+
+                    break;
+
+                // ============================
+                // LISTAR PRODUTOS
+                // ============================
+
+                case 5:
+
+                    estoque.listarProdutos();
+
+                    break;
+
+                // ============================
+                // LISTAR RECEITAS
+                // ============================
+
+                case 6:
+
+                    administrador.listarReceitas(receitas);
+
+                    break;
+
+                // ============================
+                // PRODUTOS EM FALTA
+                // ============================
+
+                case 7:
+
+                    estoque.listarProdutosEmFalta();
+
+                    break;
+
+                // ============================
+                // PRODUTOS VENCIDOS
+                // ============================
+
+                case 8:
+
+                    estoque.listarProdutosVencidos();
+
+                    break;
+
+                // ============================
+                // LISTA DE COMPRAS
+                // ============================
+
+                case 9:
+
+                    ListaDeCompras lista = new ListaDeCompras();
+
+                    lista.gerarLista(estoque);
+
+                    lista.exibirLista();
+
+                    break;
+
+                case 0:
+
+                    System.out.println("\nLogout realizado.");
+
+                    break;
+
+                default:
+
+                    System.out.println("\nOpção inválida.");
+
+            }
+
+        } while (opcao != 0);
+
+    }
+
+    private static void menuUsuario(
+            Scanner entrada,
+            Estoque estoque,
+            ArrayList<Receita> receitas) {
+
+        int opcao;
+
+        do {
+
+            System.out.println("\n====================================");
+            System.out.println("      MENU USUÁRIO");
+            System.out.println("====================================");
+            System.out.println("1 - Consultar Estoque");
+            System.out.println("2 - Consultar Receitas");
+            System.out.println("3 - Produtos em Falta");
+            System.out.println("4 - Produtos Vencidos");
+            System.out.println("5 - Gerar Lista de Compras");
+            System.out.println("0 - Logout");
+            System.out.print("Escolha: ");
+
+            opcao = entrada.nextInt();
+            entrada.nextLine();
+
+            switch (opcao) {
+
+                // CONSULTAR ESTOQUE
+                case 1:
+
+                    estoque.listarProdutos();
+
+                    break;
+
+                // CONSULTAR RECEITAS
+                case 2:
+
+                    if (receitas.isEmpty()) {
+
+                        System.out.println("\nNenhuma receita cadastrada.");
+
+                    } else {
+
+                        System.out.println("\n========== RECEITAS ==========");
+
+                        for (Receita receita : receitas) {
+
+                            receita.exibirReceita();
+
+                        }
+
+                    }
+
+                    break;
+
+                // PRODUTOS EM FALTA
+                case 3:
+
+                    estoque.listarProdutosEmFalta();
+
+                    break;
+
+                // PRODUTOS VENCIDOS
+                case 4:
+
+                    estoque.listarProdutosVencidos();
+
+                    break;
+
+                // LISTA DE COMPRAS
+                case 5:
+
+                    ListaDeCompras lista = new ListaDeCompras();
+
+                    lista.gerarLista(estoque);
+
+                    lista.exibirLista();
+
+                    break;
+
+                // LOGOUT
+                case 0:
+
+                    System.out.println("\nLogout realizado.");
+
+                    break;
+
+                default:
+
+                    System.out.println("\nOpção inválida.");
+
+            }
+
+        } while (opcao != 0);
+
+    }
+
+    private static void salvarUsuariosCSV(ArrayList<UsuarioAdm> administradores,
+            ArrayList<UsuarioVisualizador> usuarios) {
+        try (java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.FileWriter("usuarios.csv"))) {
+            // Formato: TIPO;id;nome;senha
+            for (UsuarioAdm adm : administradores) {
+                bw.write("ADM;" + adm.getId() + ";" + adm.getNome() + ";" + adm.getSenha());
+                bw.newLine();
+            }
+            for (UsuarioVisualizador usr : usuarios) {
+                bw.write("VIS;" + usr.getId() + ";" + usr.getNome() + ";" + usr.getSenha());
+                bw.newLine();
+            }
+        } catch (java.io.IOException e) {
+            System.out.println("Erro ao salvar usuários: " + e.getMessage());
+        }
+    }
+
+    private static void carregarUsuariosCSV(ArrayList<UsuarioAdm> administradores,
+            ArrayList<UsuarioVisualizador> usuarios) {
+        java.io.File arquivo = new java.io.File("usuarios.csv");
+        if (!arquivo.exists())
+            return;
+
+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(arquivo))) {
+            String linha;
+            int maiorId = 0;
+            while ((linha = br.readLine()) != null) {
+                String[] dados = linha.split(";");
+                String tipo = dados[0];
+                int id = Integer.parseInt(dados[1]);
+                String nome = dados[2];
+                String senha = dados[3];
+
+                if (id > maiorId) {
+                    maiorId = id;
                 }
 
-                break;
-
-            // PRODUTOS EM FALTA
-            case 3:
-
-                estoque.listarProdutosEmFalta();
-
-                break;
-
-            // PRODUTOS VENCIDOS
-            case 4:
-
-                estoque.listarProdutosVencidos();
-
-                break;
-
-            // LISTA DE COMPRAS
-            case 5:
-
-                ListaDeCompras lista = new ListaDeCompras();
-
-                lista.gerarLista(estoque);
-
-                lista.exibirLista();
-
-                break;
-
-            // LOGOUT
-            case 0:
-
-                System.out.println("\nLogout realizado.");
-
-                break;
-
-            default:
-
-                System.out.println("\nOpção inválida.");
-
+                if (tipo.equals("ADM")) {
+                    UsuarioAdm adm = new UsuarioAdm(nome, senha);
+                    adm.setId(id);
+                    administradores.add(adm);
+                } else if (tipo.equals("VIS")) {
+                    UsuarioVisualizador usr = new UsuarioVisualizador(nome, senha);
+                    usr.setId(id);
+                    usuarios.add(usr);
+                }
+            }
+            model.Usuario.atualizarProximoId(maiorId);
+        } catch (Exception e) {
+            System.out.println("Erro ao carregar usuários: " + e.getMessage());
         }
-
-    } while (opcao != 0);
+    }
 
 }
-    }

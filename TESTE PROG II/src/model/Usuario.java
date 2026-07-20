@@ -18,7 +18,15 @@ public class Usuario {
 
     }
 
-    // Getters
+    // Setters e Getters
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public static void atualizarProximoId(int maiorIdEncontrado) {
+        proximoId = maiorIdEncontrado + 1;
+    }
 
     public int getId() {
         return id;

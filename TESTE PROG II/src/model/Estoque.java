@@ -241,19 +241,31 @@ public class Estoque {
 
         try (BufferedReader br = new BufferedReader(new FileReader(arquivo))) {
             String linha;
+            int maiorId = 0; // Para rastrear o maior ID do arquivo
+
             while ((linha = br.readLine()) != null) {
                 String[] dados = linha.split(";");
+                int idArquivo = Integer.parseInt(dados[0]); // Lê o ID real que estava salvo
                 String nome = dados[1];
                 String categoria = dados[2];
                 int quantidade = Integer.parseInt(dados[3]);
                 LocalDate dataValidade = LocalDate.parse(dados[4]);
 
                 Produto p = new Produto(nome, categoria, quantidade, dataValidade);
+                p.setId(idArquivo); // Sobrescreve o ID gerado automaticamente pelo ID do arquivo
+                
+                if (idArquivo > maiorId) {
+                    maiorId = idArquivo;
+                }
 
                 if (buscarProduto(p.getNome()) == null) {
                     this.produtos.add(p);
                 }
             }
+            
+            // Atualiza o contador global da classe Produto para que os próximos IDs não conflitem
+            Produto.atualizarProximoId(maiorId);
+
             System.out.println("\nProdutos carregados com sucesso do CSV!");
         } catch (IOException | NumberFormatException e) {
             System.out.println("Erro ao carregar CSV: " + e.getMessage());

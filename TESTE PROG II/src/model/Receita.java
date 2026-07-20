@@ -109,4 +109,4 @@ public class Receita {
 
     }
 
-}//falta abater no estoque
+}// falta abater no estoque
