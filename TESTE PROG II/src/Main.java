@@ -16,6 +16,8 @@ public class Main {
         Estoque estoque = new Estoque();
 
         ArrayList<Receita> receitas = new ArrayList<>();
+        // Carrega as receitas do CSV
+        carregarReceitasCSV(receitas, estoque);
 
         ArrayList<UsuarioAdm> administradores = new ArrayList<>();
         ArrayList<UsuarioVisualizador> usuarios = new ArrayList<>();
@@ -428,6 +430,8 @@ public class Main {
                             receitas,
                             receita);
 
+                    salvarReceitasCSV(receitas);
+
                     break;
 
                 // ============================
@@ -454,6 +458,8 @@ public class Main {
                     administrador.excluirReceita(
                             receitas,
                             idReceita);
+
+                    salvarReceitasCSV(receitas);
 
                     break;
 
@@ -672,6 +678,65 @@ public class Main {
             model.Usuario.atualizarProximoId(maiorId);
         } catch (Exception e) {
             System.out.println("Erro ao carregar usuários: " + e.getMessage());
+        }
+    }
+
+    private static void salvarReceitasCSV(ArrayList<Receita> receitas) {
+        try (java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.FileWriter("receitas.csv"))) {
+            // Formato: id;nome;modoPreparo;idIng1,idIng2,idIng3
+            for (Receita receita : receitas) {
+                StringBuilder sb = new StringBuilder();
+                sb.append(receita.getId()).append(";")
+                  .append(receita.getNome()).append(";")
+                  .append(receita.getModoPreparo()).append(";");
+                
+                ArrayList<Produto> ingredientes = receita.getIngredientes();
+                for (int i = 0; i < ingredientes.size(); i++) {
+                    sb.append(ingredientes.get(i).getId());
+                    if (i < ingredientes.size() - 1) sb.append(",");
+                }
+                bw.write(sb.toString());
+                bw.newLine();
+            }
+        } catch (java.io.IOException e) {
+            System.out.println("Erro ao salvar receitas: " + e.getMessage());
+        }
+    }
+
+    private static void carregarReceitasCSV(ArrayList<Receita> receitas, Estoque estoque) {
+        java.io.File arquivo = new java.io.File("receitas.csv");
+        if (!arquivo.exists()) return;
+
+        try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(arquivo))) {
+            String linha;
+            int maiorId = 0;
+            while ((linha = br.readLine()) != null) {
+                String[] dados = linha.split(";");
+                int id = Integer.parseInt(dados[0]);
+                String nome = dados[1];
+                String modoPreparo = dados[2];
+
+                Receita receita = new Receita(nome, modoPreparo);
+                receita.setId(id);
+
+                if (id > maiorId) maiorId = id;
+
+                // Lê os ingredientes se existirem
+                if (dados.length > 3 && !dados[3].isEmpty()) {
+                    String[] idsIngredientes = dados[3].split(",");
+                    for (String idStr : idsIngredientes) {
+                        int idIngrediente = Integer.parseInt(idStr);
+                        Produto p = estoque.buscarProduto(idIngrediente);
+                        if (p != null) {
+                            receita.adicionarIngrediente(p);
+                        }
+                    }
+                }
+                receitas.add(receita);
+            }
+            model.Receita.atualizarProximoId(maiorId);
+        } catch (Exception e) {
+            System.out.println("Erro ao carregar receitas: " + e.getMessage());
         }
     }
 

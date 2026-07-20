@@ -42,6 +42,14 @@ public class Receita {
 
     // Setters
 
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public static void atualizarProximoId(int maiorIdEncontrado) {
+        proximoId = maiorIdEncontrado + 1;
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
