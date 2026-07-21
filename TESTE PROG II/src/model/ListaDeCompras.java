@@ -4,16 +4,12 @@ import java.util.ArrayList;
 
 public class ListaDeCompras {
 
-    // Geração automática de IDs
     private static int proximoId = 1;
 
     private int id;
     private ArrayList<Produto> produtos;
-
-    // Quantidade ideal no estoque
     private final int ESTOQUE_IDEAL = 5;
 
-    // Construtor
     public ListaDeCompras() {
 
         this.id = proximoId++;
@@ -21,7 +17,6 @@ public class ListaDeCompras {
 
     }
 
-    // Getter
     public int getId() {
         return id;
     }
@@ -30,7 +25,6 @@ public class ListaDeCompras {
         return produtos;
     }
 
-    // Gera automaticamente a lista de compras
     public void gerarLista(Estoque estoque) {
 
         produtos.clear();
@@ -43,11 +37,16 @@ public class ListaDeCompras {
 
             }
 
+            if (produto.estaVencido()) {
+
+                produtos.add(produto);
+
+            }
+
         }
 
     }
 
-    // Exibe a lista de compras
     public void exibirLista() {
 
         if (produtos.isEmpty()) {
@@ -57,11 +56,17 @@ public class ListaDeCompras {
 
         }
 
-        System.out.println("\n========== LISTA DE COMPRAS ==========");
+        System.out.println("\n# LISTA DE COMPRAS");
 
         for (Produto produto : produtos) {
 
             int comprar = ESTOQUE_IDEAL - produto.getQuantidadeEstoque();
+
+            if (produto.estaVencido()) {
+
+                comprar = ESTOQUE_IDEAL;
+
+            }
 
             if (comprar < 0) {
 

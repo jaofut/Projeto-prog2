@@ -13,11 +13,10 @@ public class Produto {
     private int quantidadeEstoque;
     private LocalDate dataValidade;
 
-    // Construtor
     public Produto(String nome,
-                   String categoria,
-                   int quantidadeEstoque,
-                   LocalDate dataValidade) {
+            String categoria,
+            int quantidadeEstoque,
+            LocalDate dataValidade) {
 
         this.id = proximoId++;
         this.nome = nome;
@@ -26,8 +25,6 @@ public class Produto {
         this.dataValidade = dataValidade;
 
     }
-
-    // Getters
 
     public int getId() {
         return id;
@@ -48,8 +45,6 @@ public class Produto {
     public LocalDate getDataValidade() {
         return dataValidade;
     }
-
-    // Setters
 
     public void setId(int id) {
         this.id = id;
@@ -75,28 +70,21 @@ public class Produto {
         this.dataValidade = dataValidade;
     }
 
-    // Produto vencido?
-
     public boolean estaVencido() {
 
         return dataValidade.isBefore(LocalDate.now());
 
     }
 
-    // Estoque baixo?
-
     public boolean estoqueBaixo() {
 
-        return quantidadeEstoque <= 2;
+        return quantidadeEstoque < 5;
 
     }
 
-    // Exibir informações
-
     public void exibirInformacoes() {
 
-        DateTimeFormatter formato =
-                DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         System.out.println("----------------------------------");
         System.out.println("ID: " + id);

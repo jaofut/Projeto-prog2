@@ -14,7 +14,6 @@ public class Estoque {
     private final String ARQUIVO_CSV = "produtos.csv";
     private ArrayList<Produto> produtos;
 
-    // Construtor
     public Estoque() {
 
         produtos = new ArrayList<>();
@@ -23,7 +22,6 @@ public class Estoque {
 
     }
 
-    // Adicionar produto
     public boolean adicionarProduto(Produto produto) {
 
         if (buscarProduto(produto.getNome()) != null) {
@@ -34,7 +32,7 @@ public class Estoque {
         }
 
         produtos.add(produto);
-        salvarProdutosCSV(ARQUIVO_CSV); // Salva as alterações no arquivo automaticamente
+        salvarProdutosCSV(ARQUIVO_CSV); 
 
         System.out.println("\nProduto cadastrado com sucesso!");
 
@@ -42,7 +40,6 @@ public class Estoque {
 
     }
 
-    // Remover produto pelo ID
     public boolean removerProduto(int id) {
 
         Produto produto = buscarProduto(id);
@@ -55,7 +52,7 @@ public class Estoque {
         }
 
         produtos.remove(produto);
-        salvarProdutosCSV(ARQUIVO_CSV); // Salva as alterações no arquivo automaticamente
+        salvarProdutosCSV(ARQUIVO_CSV); 
 
         System.out.println("\nProduto removido com sucesso!");
 
@@ -63,7 +60,6 @@ public class Estoque {
 
     }
 
-    // Buscar por ID
     public Produto buscarProduto(int id) {
 
         for (Produto produto : produtos) {
@@ -71,33 +67,22 @@ public class Estoque {
             if (produto.getId() == id) {
 
                 return produto;
-
             }
-
         }
-
         return null;
-
     }
 
-    // Buscar por nome
     public Produto buscarProduto(String nome) {
 
         for (Produto produto : produtos) {
 
             if (produto.getNome().equalsIgnoreCase(nome)) {
-
                 return produto;
-
             }
-
         }
-
         return null;
-
     }
 
-    // Listar todos os produtos
     public void listarProdutos() {
 
         if (produtos.isEmpty()) {
@@ -117,7 +102,6 @@ public class Estoque {
 
     }
 
-    // Listar produtos em falta
     public void listarProdutosEmFalta() {
 
         boolean encontrou = false;
@@ -144,7 +128,6 @@ public class Estoque {
 
     }
 
-    // Listar produtos vencidos
     public void listarProdutosVencidos() {
 
         boolean encontrou = false;
@@ -171,7 +154,6 @@ public class Estoque {
 
     }
 
-    // Existe produto vencido?
     public boolean existeProdutoVencido() {
 
         for (Produto produto : produtos) {
@@ -188,7 +170,6 @@ public class Estoque {
 
     }
 
-    // Existe produto em falta?
     public boolean existeProdutoEmFalta() {
 
         for (Produto produto : produtos) {
@@ -205,14 +186,12 @@ public class Estoque {
 
     }
 
-    // Quantidade de produtos cadastrados
     public int quantidadeProdutos() {
 
         return produtos.size();
 
     }
 
-    // Retorna a lista de produtos
     public ArrayList<Produto> getProdutos() {
 
         return produtos;
@@ -241,18 +220,18 @@ public class Estoque {
 
         try (BufferedReader br = new BufferedReader(new FileReader(arquivo))) {
             String linha;
-            int maiorId = 0; // Para rastrear o maior ID do arquivo
+            int maiorId = 0; 
 
             while ((linha = br.readLine()) != null) {
                 String[] dados = linha.split(";");
-                int idArquivo = Integer.parseInt(dados[0]); // Lê o ID real que estava salvo
+                int idArquivo = Integer.parseInt(dados[0]); 
                 String nome = dados[1];
                 String categoria = dados[2];
                 int quantidade = Integer.parseInt(dados[3]);
                 LocalDate dataValidade = LocalDate.parse(dados[4]);
 
                 Produto p = new Produto(nome, categoria, quantidade, dataValidade);
-                p.setId(idArquivo); // Sobrescreve o ID gerado automaticamente pelo ID do arquivo
+                p.setId(idArquivo); 
                 
                 if (idArquivo > maiorId) {
                     maiorId = idArquivo;
@@ -263,9 +242,7 @@ public class Estoque {
                 }
             }
             
-            // Atualiza o contador global da classe Produto para que os próximos IDs não conflitem
             Produto.atualizarProximoId(maiorId);
-
             System.out.println("\nProdutos carregados com sucesso do CSV!");
         } catch (IOException | NumberFormatException e) {
             System.out.println("Erro ao carregar CSV: " + e.getMessage());

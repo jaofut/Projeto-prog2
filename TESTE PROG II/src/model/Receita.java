@@ -4,7 +4,6 @@ import java.util.ArrayList;
 
 public class Receita {
 
-    // Geração automática de IDs
     private static int proximoId = 1;
 
     private int id;
@@ -12,7 +11,6 @@ public class Receita {
     private String modoPreparo;
     private ArrayList<Produto> ingredientes;
 
-    // Construtor
     public Receita(String nome, String modoPreparo) {
 
         this.id = proximoId++;
@@ -21,8 +19,6 @@ public class Receita {
         this.ingredientes = new ArrayList<>();
 
     }
-
-    // Getters
 
     public int getId() {
         return id;
@@ -40,8 +36,6 @@ public class Receita {
         return ingredientes;
     }
 
-    // Setters
-
     public void setId(int id) {
         this.id = id;
     }
@@ -58,7 +52,6 @@ public class Receita {
         this.modoPreparo = modoPreparo;
     }
 
-    // Adicionar ingrediente
     public boolean adicionarIngrediente(Produto produto) {
 
         if (ingredientes.contains(produto)) {
@@ -73,14 +66,12 @@ public class Receita {
 
     }
 
-    // Remover ingrediente
     public boolean removerIngrediente(Produto produto) {
 
         return ingredientes.remove(produto);
 
     }
 
-    // Listar ingredientes
     public void listarIngredientes() {
 
         if (ingredientes.isEmpty()) {
@@ -100,21 +91,16 @@ public class Receita {
 
     }
 
-    // Exibir receita completa
     public void exibirReceita() {
 
-        System.out.println("\n==================================");
         System.out.println("ID: " + id);
         System.out.println("Receita: " + nome);
-        System.out.println("----------------------------------");
 
         listarIngredientes();
 
         System.out.println("\nModo de preparo:");
         System.out.println(modoPreparo);
 
-        System.out.println("==================================");
-
     }
 
-}// falta abater no estoque
+}

@@ -4,16 +4,11 @@ import java.util.ArrayList;
 
 public class UsuarioAdm extends Usuario {
 
-    // Construtor
     public UsuarioAdm(String nome, String senha) {
 
         super(nome, senha);
 
     }
-
-    // ===========================
-    // PRODUTOS
-    // ===========================
 
     public boolean inserirProduto(Estoque estoque, Produto produto) {
 
@@ -27,12 +22,8 @@ public class UsuarioAdm extends Usuario {
 
     }
 
-    // ===========================
-    // RECEITAS
-    // ===========================
-
     public boolean inserirReceita(ArrayList<Receita> receitas,
-                                  Receita receita) {
+            Receita receita) {
 
         for (Receita r : receitas) {
 
@@ -54,7 +45,7 @@ public class UsuarioAdm extends Usuario {
     }
 
     public boolean excluirReceita(ArrayList<Receita> receitas,
-                                  int id) {
+            int id) {
 
         for (Receita receita : receitas) {
 
@@ -77,7 +68,7 @@ public class UsuarioAdm extends Usuario {
     }
 
     public Receita buscarReceita(ArrayList<Receita> receitas,
-                                 String nome) {
+            String nome) {
 
         for (Receita receita : receitas) {
 

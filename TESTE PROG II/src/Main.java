@@ -33,7 +33,7 @@ public class Main {
                             "1234"));
             salvarUsuariosCSV(administradores, usuarios);
         }
-
+        /////////////////////////////////////////////////////////////////////////
         int opcao;
 
         do {
@@ -98,13 +98,14 @@ public class Main {
         entrada.close();
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////////
     private static void loginAdministrador(
             Scanner entrada,
             ArrayList<UsuarioAdm> administradores,
             Estoque estoque,
             ArrayList<Receita> receitas) {
 
-        System.out.println("\n========== LOGIN ADMINISTRADOR ==========");
+        System.out.println("\n# LOGIN ADMINISTRADOR");
 
         System.out.print("Nome: ");
         String nome = entrada.nextLine();
@@ -119,7 +120,6 @@ public class Main {
                 System.out.println("\nLogin realizado com sucesso!");
 
                 // Avisos do sistema
-
                 if (estoque.existeProdutoVencido()) {
 
                     System.out.println("\nATENÇÃO!");
@@ -156,7 +156,7 @@ public class Main {
             Estoque estoque,
             ArrayList<Receita> receitas) {
 
-        System.out.println("\n========== LOGIN USUÁRIO ==========");
+        System.out.println("\n# LOGIN USUÁRIO");
 
         if (usuarios.isEmpty()) {
 
@@ -179,6 +179,7 @@ public class Main {
 
                 menuUsuario(
                         entrada,
+                        usuario,
                         estoque,
                         receitas);
 
@@ -199,7 +200,7 @@ public class Main {
 
         int opcao;
 
-        System.out.println("\n========== CADASTRO ==========");
+        System.out.println("\n# CADASTRO");
         System.out.println("1 - Administrador");
         System.out.println("2 - Usuário Visualizador");
         System.out.println("0 - Voltar");
@@ -287,6 +288,7 @@ public class Main {
 
     }
 
+    ///////////////////////////////////////////////////////////////////////////////
     private static void menuAdministrador(
             Scanner entrada,
             UsuarioAdm administrador,
@@ -535,6 +537,7 @@ public class Main {
 
     private static void menuUsuario(
             Scanner entrada,
+            UsuarioVisualizador usuario,
             Estoque estoque,
             ArrayList<Receita> receitas) {
 
@@ -561,53 +564,35 @@ public class Main {
                 // CONSULTAR ESTOQUE
                 case 1:
 
-                    estoque.listarProdutos();
+                    usuario.consultarEstoque(estoque);
 
                     break;
 
                 // CONSULTAR RECEITAS
                 case 2:
 
-                    if (receitas.isEmpty()) {
-
-                        System.out.println("\nNenhuma receita cadastrada.");
-
-                    } else {
-
-                        System.out.println("\n========== RECEITAS ==========");
-
-                        for (Receita receita : receitas) {
-
-                            receita.exibirReceita();
-
-                        }
-
-                    }
+                    usuario.consultarReceitas(receitas);
 
                     break;
 
                 // PRODUTOS EM FALTA
                 case 3:
 
-                    estoque.listarProdutosEmFalta();
+                    usuario.consultarProdutosEmFalta(estoque);
 
                     break;
 
                 // PRODUTOS VENCIDOS
                 case 4:
 
-                    estoque.listarProdutosVencidos();
+                    usuario.consultarProdutosVencidos(estoque);
 
                     break;
 
                 // LISTA DE COMPRAS
                 case 5:
 
-                    ListaDeCompras lista = new ListaDeCompras();
-
-                    lista.gerarLista(estoque);
-
-                    lista.exibirLista();
+                    usuario.gerarListaCompras(estoque);
 
                     break;
 
@@ -628,6 +613,7 @@ public class Main {
 
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////
     private static void salvarUsuariosCSV(ArrayList<UsuarioAdm> administradores,
             ArrayList<UsuarioVisualizador> usuarios) {
         try (java.io.BufferedWriter bw = new java.io.BufferedWriter(new java.io.FileWriter("usuarios.csv"))) {
@@ -687,13 +673,14 @@ public class Main {
             for (Receita receita : receitas) {
                 StringBuilder sb = new StringBuilder();
                 sb.append(receita.getId()).append(";")
-                  .append(receita.getNome()).append(";")
-                  .append(receita.getModoPreparo()).append(";");
-                
+                        .append(receita.getNome()).append(";")
+                        .append(receita.getModoPreparo()).append(";");
+
                 ArrayList<Produto> ingredientes = receita.getIngredientes();
                 for (int i = 0; i < ingredientes.size(); i++) {
                     sb.append(ingredientes.get(i).getId());
-                    if (i < ingredientes.size() - 1) sb.append(",");
+                    if (i < ingredientes.size() - 1)
+                        sb.append(",");
                 }
                 bw.write(sb.toString());
                 bw.newLine();
@@ -705,7 +692,8 @@ public class Main {
 
     private static void carregarReceitasCSV(ArrayList<Receita> receitas, Estoque estoque) {
         java.io.File arquivo = new java.io.File("receitas.csv");
-        if (!arquivo.exists()) return;
+        if (!arquivo.exists())
+            return;
 
         try (java.io.BufferedReader br = new java.io.BufferedReader(new java.io.FileReader(arquivo))) {
             String linha;
@@ -719,7 +707,8 @@ public class Main {
                 Receita receita = new Receita(nome, modoPreparo);
                 receita.setId(id);
 
-                if (id > maiorId) maiorId = id;
+                if (id > maiorId)
+                    maiorId = id;
 
                 // Lê os ingredientes se existirem
                 if (dados.length > 3 && !dados[3].isEmpty()) {

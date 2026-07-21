@@ -1,0 +1,132 @@
+Classes da pasta "model", seus atributos e métodos:
+
+
+1. Classe: Estoque
+
+Atributos:
+- private final String ARQUIVO_CSV
+- private ArrayList<Produto> produtos
+
+Métodos:
+- public Estoque()
+- public boolean adicionarProduto(Produto produto)
+- public boolean removerProduto(int id)
+- public Produto buscarProduto(int id)
+- public Produto buscarProduto(String nome)
+- public void listarProdutos()
+- public void listarProdutosEmFalta()
+- public void listarProdutosVencidos()
+- public boolean existeProdutoVencido()
+- public boolean existeProdutoEmFalta()
+- public int quantidadeProdutos()
+- public ArrayList<Produto> getProdutos()
+- public void salvarProdutosCSV(String caminhoArquivo)
+- public void carregarProdutosCSV(String caminhoArquivo)
+
+2. Classe: ListaDeCompras
+Atributos:
+- private static int proximoId
+- private int id
+- private ArrayList<Produto> produtos
+- private final int ESTOQUE_IDEAL
+
+Métodos:
+- public ListaDeCompras()
+- public int getId()
+- public ArrayList<Produto> getProdutos()
+- public void gerarLista(Estoque estoque)
+- public void exibirLista()
+- public void limparLista()
+
+3. Classe: Produto
+Atributos:
+- private static int proximoId
+- private int id
+- private String nome
+- private String categoria
+- private int quantidadeEstoque
+- private LocalDate dataValidade
+
+Métodos:
+- public Produto(String nome, String categoria, int quantidadeEstoque, LocalDate dataValidade)
+- public int getId()
+- public String getNome()
+- public String getCategoria()
+- public int getQuantidadeEstoque()
+- public LocalDate getDataValidade()
+- public void setId(int id)
+- public static void atualizarProximoId(int maiorIdEncontrado)
+- public void setNome(String nome)
+- public void setCategoria(String categoria)
+- public void setQuantidadeEstoque(int quantidadeEstoque)
+- public void setDataValidade(LocalDate dataValidade)
+- public boolean estaVencido()
+- public boolean estoqueBaixo()
+- public void exibirInformacoes()
+
+4. Classe: Receita
+Atributos:
+- private static int proximoId
+- private int id
+- private String nome
+- private String modoPreparo
+- private ArrayList<Produto> ingredientes
+
+Métodos:
+- public Receita(String nome, String modoPreparo)
+- public int getId()
+- public String getNome()
+- public String getModoPreparo()
+- public ArrayList<Produto> getIngredientes()
+- public void setId(int id)
+- public static void atualizarProximoId(int maiorIdEncontrado)
+- public void setNome(String nome)
+- public void setModoPreparo(String modoPreparo)
+- public boolean adicionarIngrediente(Produto produto)
+- public boolean removerIngrediente(Produto produto)
+- public void listarIngredientes()
+- public void exibirReceita()
+
+5. Classe: Usuario
+Atributos:
+- private static int proximoId
+- private int id
+- private String nome
+- private String senha
+
+Métodos:
+- public Usuario(String nome, String senha)
+- public void setId(int id)
+- public static void atualizarProximoId(int maiorIdEncontrado)
+- public int getId()
+- public String getNome()
+- public String getSenha()
+- public void setNome(String nome)
+- public void setSenha(String senha)
+- public boolean login(String nome, String senha)
+- public void exibirInformacoes()
+
+6. Classe: UsuarioAdm (Herda de Usuario)
+Atributos:
+Nenhum atributo adicional declarado.
+
+Métodos:
+- public UsuarioAdm(String nome, String senha)
+- public boolean inserirProduto(Estoque estoque, Produto produto)
+- public boolean excluirProduto(Estoque estoque, int id)
+- public boolean inserirReceita(ArrayList<Receita> receitas, Receita receita)
+- public boolean excluirReceita(ArrayList<Receita> receitas, int id)
+- public Receita buscarReceita(ArrayList<Receita> receitas, String nome)
+- public void listarReceitas(ArrayList<Receita> receitas)
+
+7. Classe: UsuarioVisualizador (Herda de Usuario)
+Atributos:
+Nenhum atributo adicional declarado.
+
+Métodos:
+- public UsuarioVisualizador(String nome, String senha)
+- public void consultarEstoque(Estoque estoque)
+- public void consultarReceitas(ArrayList<Receita> receitas)
+- public void consultarProdutosEmFalta(Estoque estoque)
+- public void consultarProdutosVencidos(Estoque estoque)
+- public void gerarListaCompras(Estoque estoque)
